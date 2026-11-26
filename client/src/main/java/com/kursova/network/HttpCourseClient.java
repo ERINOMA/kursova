@@ -52,8 +52,8 @@ public class HttpCourseClient {
         HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
 
         if (response.statusCode() != 200) {
-            if (response.body().contains("error")) {
-                throw new Exception(mapper.readTree(response.body()).get("error").asText());
+            if (response.body().contains("помилка")) {
+                throw new Exception(mapper.readTree(response.body()).get("помилка").asText());
             }
             throw new Exception("Помилка сервера: Status Code " + response.statusCode());
         }
@@ -74,8 +74,8 @@ public class HttpCourseClient {
         HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
 
         if (response.statusCode() != 200) {
-            if (response.body().contains("error")) {
-                throw new Exception(mapper.readTree(response.body()).get("error").asText());
+            if (response.body().contains("помилка")) {
+                throw new Exception(mapper.readTree(response.body()).get("помилка").asText());
             }
             throw new Exception("Помилка сервера під час імпорту: " + response.statusCode());
         }

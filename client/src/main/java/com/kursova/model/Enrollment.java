@@ -1,5 +1,9 @@
 package com.kursova.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+
+@JsonIgnoreProperties(ignoreUnknown = true)
+
 public class Enrollment {
     private Integer id;
     private Integer courseId;
