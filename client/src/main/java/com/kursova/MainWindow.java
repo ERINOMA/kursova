@@ -223,18 +223,29 @@ public class MainWindow extends Application {
         Scene scene = new Scene(root, 850, 420);
         stage.setScene(scene);
 
-        refreshData();
         stage.show();
+        javafx.application.Platform.runLater(this::refreshData);
     }
 
     private void refreshData() {
-        try {
-            table.setItems(FXCollections.observableArrayList(client.getEnrollments()));
-        } catch (Exception e) {
-            showError("Помилка зв'язку із сервером",
-                    "Не вдалося отримати дані. Переконайтеся, що Apache Tomcat запущено!\nДеталі: " + e.getMessage());
-        }
+        java.util.concurrent.CompletableFuture.supplyAsync(() -> {
+            try {
+                return client.getEnrollments();
+            } catch (Exception e) {
+                throw new RuntimeException(e);
+            }
+        }).thenAccept(list -> javafx.application.Platform.runLater(() -> {
+            table.setItems(FXCollections.observableArrayList(list));
+        })).exceptionally(ex -> {
+            javafx.application.Platform.runLater(() -> {
+                Throwable cause = ex.getCause() != null ? ex.getCause() : ex;
+                showError("Помилка зв'язку із сервером",
+                        "Не вдалося отримати дані. Переконайтеся, що Apache Tomcat запущено!\nДеталі: " + cause.getMessage());
+            });
+            return null;
+        });
     }
+
 
     private void showError(String title, String message) {
         Alert alert = new Alert(Alert.AlertType.ERROR);

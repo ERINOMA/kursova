@@ -13,8 +13,11 @@ import java.util.List;
 
 public class HttpCourseClient {
     private static final String BASE_URL = "http://localhost:8080/server/api/enrollments";
-    private final HttpClient client = HttpClient.newHttpClient();
     private final ObjectMapper mapper = new ObjectMapper();
+    private final HttpClient client = HttpClient.newBuilder()
+            .version(HttpClient.Version.HTTP_1_1)
+            .connectTimeout(java.time.Duration.ofSeconds(5))
+            .build();
 
     public List<Enrollment> getEnrollments() throws Exception {
         HttpRequest request = HttpRequest.newBuilder()
@@ -45,6 +48,7 @@ public class HttpCourseClient {
     private void sendPost(String formData) throws Exception {
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create(BASE_URL))
+                .timeout(java.time.Duration.ofSeconds(5))
                 .header("Content-Type", "application/x-www-form-urlencoded")
                 .POST(HttpRequest.BodyPublishers.ofString(formData, StandardCharsets.UTF_8))
                 .build();
@@ -52,8 +56,8 @@ public class HttpCourseClient {
         HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
 
         if (response.statusCode() != 200) {
-            if (response.body().contains("помилка")) {
-                throw new Exception(mapper.readTree(response.body()).get("помилка").asText());
+            if (response.body().contains("error")) {
+                throw new Exception(mapper.readTree(response.body()).get("error").asText());
             }
             throw new Exception("Помилка сервера: Status Code " + response.statusCode());
         }
@@ -74,8 +78,8 @@ public class HttpCourseClient {
         HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
 
         if (response.statusCode() != 200) {
-            if (response.body().contains("помилка")) {
-                throw new Exception(mapper.readTree(response.body()).get("помилка").asText());
+            if (response.body().contains("error")) {
+                throw new Exception(mapper.readTree(response.body()).get("error").asText());
             }
             throw new Exception("Помилка сервера під час імпорту: " + response.statusCode());
         }
